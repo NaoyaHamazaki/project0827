@@ -37,5 +37,7 @@ RUN python manage.py collectstatic --noinput
 
 EXPOSE 8000
 
-# migrate は railway.json の preDeployCommand で、デプロイ時に1回だけ実行する。
-CMD ["sh", "-c", "gunicorn config.wsgi --bind 0.0.0.0:${PORT:-8000} --worker-class gthread --workers 2 --threads 8 --timeout 120"]
+# migrate は起動時に実行する。railway.json の preDeployCommand はこのサービスでは
+# 読まれていないため（2026-12-03 確認: デプロイログに migrate の出力がない）。
+# Serverless の停止から起きるたびにも走るが、未適用がなければ確認だけで終わる。
+CMD ["sh", "-c", "python manage.py migrate --noinput && gunicorn config.wsgi --bind 0.0.0.0:${PORT:-8000} --worker-class gthread --workers 2 --threads 8 --timeout 120"]
