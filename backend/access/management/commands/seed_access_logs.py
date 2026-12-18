@@ -6,6 +6,7 @@
 - 対象は有効な会員。会員ごとに「よく来る人」「たまに来る人」などの来館パターンを割り当てる
 - 入室は朝9〜10時台と昼13時台が多め。退室は22時まで。すべて退室済みのセッションだけを作る
 - 対象会員の最後の記録がある日までは入れない（同じ日に何度実行しても重複しない）
+- --new-members を付けると、記録が1件もない有効な会員だけを対象に、過去 --days 日分を入れる
 - デモの見栄えのため、会員の登録日より前の日にも入れる
 - プランが未設定の会員には、デモ用プラン（ライト40h／スタンダード80h／フリー無制限）を割り当てる
 """
@@ -43,19 +44,24 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument('--days', type=int, default=60, help='今日から何日さかのぼるか（既定 60）')
         parser.add_argument('--seed', type=int, default=None, help='乱数の種（同じ値なら同じ結果）')
+        parser.add_argument('--new-members', action='store_true',
+                            help='記録が1件もない有効な会員だけに、過去の記録を入れる（会員を追加したとき用）')
 
-    def handle(self, *args, days, seed, **options):
+    def handle(self, *args, days, seed, new_members=False, **options):
         rng = random.Random(seed)
         now = timezone.now()
         today = timezone.localdate()
-        members = list(Member.objects.filter(status=Member.Status.ACTIVE).select_related('plan').order_by('member_code'))
+        members = Member.objects.filter(status=Member.Status.ACTIVE).select_related('plan').order_by('member_code')
+        if new_members:
+            members = members.filter(access_logs__isnull=True)
+        members = list(members)
         if not members:
             self.stdout.write('有効な会員がいないため、何もしませんでした')
             return
 
         with transaction.atomic():
             plans = self._demo_plans()
-            last = AccessLog.objects.filter(member__in=members).order_by('-created_at').first()
+            last = None if new_members else AccessLog.objects.filter(member__in=members).order_by('-created_at').first()
             last_day = timezone.localdate(last.created_at) if last else None
             assigned = 0
             logs = []
