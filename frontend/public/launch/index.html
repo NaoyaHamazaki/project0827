@@ -245,7 +245,6 @@ footer{border-top:1px solid var(--line);padding-block:24px;font-size:var(--s-1);
 </head>
 <body>
 
-<div class="draftbar"><div class="wrap"><b>LPたたき台</b><span>黄色の<span class="tbd">◯</span>は未決定（PoCの条件・公開先など）。画面写真はイメージで、実際のスクリーンショットに差し替える予定。</span></div></div>
 
 <header class="wrap top">
   <div class="logo"><i aria-hidden="true"></i>受付・会員管理システム<span class="note">（仮称）</span></div>
@@ -263,13 +262,13 @@ footer{border-top:1px solid var(--line);padding-block:24px;font-size:var(--s-1);
         <a class="btn btn-primary" href="#apply">PoCに申し込む</a>
         <a class="btn btn-ghost" href="#video">1分でわかる動画を見る</a>
       </div>
-      <p class="poc-chip">PoC参加企業を募集中 <b>先着<span class="tbd">◯</span>社</b></p>
+      <p class="poc-chip">PoC参加企業を募集中 <b>先着3社</b></p>
     </div>
     <div class="stage" aria-label="管理画面と会員スマホ画面のイメージ">
       <div class="desk">
         <div class="desk-bar"><span></span><span></span><span></span></div>
         <div class="desk-body">
-          <div class="desk-title">いま在室している会員 <small class="mono">11/24 10:12 時点</small></div>
+          <div class="desk-title">いま在室している会員</div>
           <table class="ledger">
             <thead><tr><th>会員</th><th>入室</th><th>カード</th><th>状態</th></tr></thead>
             <tbody>
@@ -369,7 +368,7 @@ footer{border-top:1px solid var(--line);padding-block:24px;font-size:var(--s-1);
       <article class="card">
         <span class="no">04 会議室予約</span>
         <h3>空きを見て、そのまま予約。</h3>
-        <p>空き状況を見ながら直感的に予約できます。間取り図から部屋を選ぶこともできます<span class="beta">ベータ版</span></p>
+        <p>空き状況を見ながら直感的に予約できます。間取り図から部屋を選ぶこともできます</p>
         <div class="mini"><div class="row"><span>会議室A（6名）</span><span class="mono">13:00–14:00 予約済</span></div><div class="row"><span>会議室B（4名）</span><span class="mono">空き</span></div></div>
       </article>
     </div>
@@ -458,9 +457,9 @@ footer{border-top:1px solid var(--line);padding-block:24px;font-size:var(--s-1);
     <h2 class="h2">まずは1拠点で、実際の運用で試してください。</h2>
     <p class="lead">PoC（実証実験）では、弊社が設定から改善まで伴走します。結果は数字でまとめてご報告します。</p>
     <div class="poc-grid">
-      <div><p class="k">期間</p><p class="v"><span class="tbd">◯</span>か月</p></div>
-      <div><p class="k">費用</p><p class="v"><span class="tbd">◯</span>円〜</p></div>
-      <div><p class="k">募集</p><p class="v">先着<span class="tbd">◯</span>社</p></div>
+      <div><p class="k">期間</p><p class="v">3か月</p></div>
+      <div><p class="k">費用</p><p class="v">25万〜30万円（税抜）</p></div>
+      <div><p class="k">募集</p><p class="v">先着3社</p></div>
     </div>
     <div class="poc-cols">
       <div><h3>弊社が行うこと</h3><ul><li>初期設定と会員データの登録</li><li>受付スタッフへの説明</li><li>期間中の改善（画面・項目の調整）</li><li>結果のレポート</li></ul></div>
@@ -477,11 +476,11 @@ footer{border-top:1px solid var(--line);padding-block:24px;font-size:var(--s-1);
     <h2 class="h2">実施しているセキュリティ対策</h2>
     <div class="trust">
       <div><b>通信の暗号化</b><p>すべての通信をHTTPSで暗号化しています。</p></div>
-      <div><b>パスワードの保護</b><p>パスワードは暗号化して保存しています。</p></div>
+      <div><b>パスワードの保護</b><p>パスワードはハッシュ化して保存しています。</p></div>
       <div><b>閲覧範囲の分離</b><p>権限ごとに、見られるデータの範囲を分けています。</p></div>
       <div><b>チャットは当事者だけ</b><p>1対1のチャットは、やり取りした本人同士だけが見られます。</p></div>
     </div>
-    <p class="note" style="margin-top:1.2rem">解約時のデータの持ち出し：<span class="tbd">掲載するか未決定</span></p>
+    <p class="note" style="margin-top:1.2rem">入退室データはCSV形式でいつでも出力できます。解約時もデータをお渡しします。</p>
   </div>
 </section>
 
@@ -494,9 +493,9 @@ footer{border-top:1px solid var(--line);padding-block:24px;font-size:var(--s-1);
       <details><summary>専用の機器は必要ですか？</summary><p>不要です。スマホ・PC・タブレットのブラウザで使えます。ICカードで受付する場合は、受付PCにカードリーダーをつなぐだけです。</p></details>
       <details><summary>スマホを持っていない会員さまはどうしますか？</summary><p>受付での番号入力や、ICカード・バーコードでも入退室を記録できます。</p></details>
       <details><summary>今使っている予約システムやカードと併用できますか？</summary><p>入退室データのCSV出力や、Webhookでの自動通知に対応しています。具体的な併用の方法は、今の運用をうかがってからご提案します。</p></details>
-      <details><summary>会員の個人情報はどう扱われますか？</summary><p>通信の暗号化、パスワードの暗号化保存、権限による閲覧範囲の分離を行っています。詳しくは個別にご説明します。</p></details>
-      <details><summary>解約したら、データは返してもらえますか？</summary><p><span class="tbd">回答は未決定</span>（入退室データのCSV出力は現在も可能）</p></details>
-      <details><summary>PoCの期間と費用は？本導入の料金は？</summary><p>PoCは<span class="tbd">◯</span>か月・<span class="tbd">◯</span>円〜です。本導入の料金は、拠点数・会員数をうかがってお見積もりします。</p></details>
+      <details><summary>会員の個人情報はどう扱われますか？</summary><p>通信の暗号化、パスワードのハッシュ化保存、権限による閲覧範囲の分離を行っています。詳しくは個別にご説明します。</p></details>
+      <details><summary>解約したら、データは返してもらえますか？</summary><p>はい。入退室データはCSV形式でいつでも出力でき、解約時にもお渡しします。</p></details>
+      <details><summary>PoCの期間と費用は？本導入の料金は？</summary><p>PoCは3か月で25万〜30万円（税抜）です。本導入後は、月額基本料20,000円〜＋ユーザー料1,000円〜／人の分割モデルです。ユーザー料は施設様と弊社で折半し、施設様の取り分で基本料を相殺できるため、利用者が増えるほど実質負担が減ります。正式なお見積もりは、拠点数・会員数をうかがってご提示します。</p></details>
       <details><summary>複数の拠点をまとめて管理できますか？</summary><p>できます。本部がすべての拠点を見ながら、拠点ごと・入居企業ごとに管理を任せられます。</p></details>
     </div>
   </div>
@@ -505,7 +504,7 @@ footer{border-top:1px solid var(--line);padding-block:24px;font-size:var(--s-1);
 <!-- 13 ビジョン -->
 <section class="vision">
   <div class="wrap">
-    <p class="eyebrow">これから <span class="tbd" style="text-transform:none;letter-spacing:0">掲載するか未決定</span></p>
+    <p class="eyebrow">これから</p>
     <p class="big">スペース運営の Workspace OS を目指して。</p>
     <p class="lead">受付の業務から始めて、運営のあらゆる仕事をつなぐ土台にしていきます。次の構想は、PoCで一緒に検証できます。</p>
     <ul><li>AIによる受付チャット</li><li>混雑の見える化</li><li>複数拠点の一括管理</li></ul>
@@ -524,6 +523,8 @@ footer{border-top:1px solid var(--line);padding-block:24px;font-size:var(--s-1);
           <dt>会社名</dt><dd>株式会社GLORIS</dd>
           <dt>設立</dt><dd>2026年9月</dd>
           <dt>事業内容</dt><dd>業務改善のためのシステム開発・ITコンサルティング</dd>
+          <dt>所在地</dt><dd>東京都中野区中野四丁目10番2号 中野セントラルパークサウス2階</dd>
+          <dt>お問い合わせ</dt><dd><a href="mailto:info@gloris.jp">info@gloris.jp</a></dd>
           <dt>代表</dt><dd><span class="tbd">掲載内容を確認</span></dd>
         </dl>
         <p class="note" style="margin-top:1rem" id="video">紹介動画：<span class="tbd">掲載先URLを決める</span></p>
@@ -537,7 +538,7 @@ footer{border-top:1px solid var(--line);padding-block:24px;font-size:var(--s-1);
         <label for="f-contact">ご連絡先（メールまたは電話）<input id="f-contact" name="contact" required autocomplete="email"></label>
         <button class="btn btn-primary" type="submit">PoCに申し込む</button>
         <p class="form-msg" id="formMsg" role="status"></p>
-        <p class="note">送信先：<span class="tbd">メール／Googleフォームなど未決定</span></p>
+        <p class="note">「PoCに申し込む」を押すとメールソフトが開き、info@gloris.jp 宛てのメールが作成されます。</p>
       </form>
     </div>
   </div>
@@ -567,7 +568,9 @@ document.getElementById('applyForm').addEventListener('submit',function(e){
   var company=document.getElementById('f-company').value.trim();
   var contact=document.getElementById('f-contact').value.trim();
   if(!company||!contact){msg.style.color='var(--tbd-ink)';msg.textContent='会社名とご連絡先を入力してください。';return;}
-  msg.style.color='';msg.textContent='たたき台のため、実際には送信されません（送信先は未決定）。';
+  var body=['会社名：'+company,'拠点数：'+document.getElementById('f-sites').value,'会員数：'+document.getElementById('f-members').value,'ご連絡先：'+contact].join('\n');
+  location.href='mailto:info@gloris.jp?subject='+encodeURIComponent('PoCのお申し込み（'+company+'）')+'&body='+encodeURIComponent(body);
+  msg.style.color='';msg.textContent='メールソフトでメールを作成しました。そのまま送信してください。';
 });
 </script>
 </body>
