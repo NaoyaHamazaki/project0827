@@ -75,6 +75,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'accounts.gate.DemoGateMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -181,3 +182,5 @@ CORS_ALLOWED_ORIGINS = os.environ.get(
 # デモ公開時、パスワードを知っている人だけがログイン画面にたどり着けるようにする
 # 一時的な簡易ゲート。未設定（空文字）ならゲート自体が無効になる。
 DEMO_GATE_PASSWORD = os.environ.get('DEMO_GATE_PASSWORD', '')
+# デモ入口パスワードの管理ページ（マスター）に入るときの確認用パスワード
+GATE_ADMIN_PASSWORD = os.environ.get('GATE_ADMIN_PASSWORD', '1111')

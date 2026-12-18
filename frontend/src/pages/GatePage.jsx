@@ -3,10 +3,10 @@ import { KeyRound } from 'lucide-react'
 import { verifyGatePassword } from '../api/auth'
 import './LoginPage.css'
 
-const GATE_PASSED_KEY = 'demo_gate_passed'
-
-export function isGatePassed() {
-  return localStorage.getItem(GATE_PASSED_KEY) === '1'
+const ERROR_MESSAGES = {
+  invalid: 'パスワードが正しくありません。',
+  expired: 'このパスワードは有効期限が切れたか、停止されています。発行元にお問い合わせください。',
+  locked: '入力の失敗が続いたため、しばらく入力できません。15分ほど待ってからお試しください。',
 }
 
 export default function GatePage({ onPassed }) {
@@ -19,15 +19,10 @@ export default function GatePage({ onPassed }) {
     setError('')
     setIsSubmitting(true)
     try {
-      const { success } = await verifyGatePassword(password)
-      if (success) {
-        localStorage.setItem(GATE_PASSED_KEY, '1')
-        onPassed()
-      } else {
-        setError('パスワードが正しくありません。')
-      }
-    } catch {
-      setError('パスワードが正しくありません。')
+      await verifyGatePassword(password)
+      onPassed()
+    } catch (err) {
+      setError(ERROR_MESSAGES[err.response?.data?.reason] || 'パスワードを確認できませんでした。時間をおいてお試しください。')
     } finally {
       setIsSubmitting(false)
     }

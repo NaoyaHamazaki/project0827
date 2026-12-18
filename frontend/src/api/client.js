@@ -43,6 +43,11 @@ client.interceptors.response.use(
       await new Promise((resolve) => setTimeout(resolve, 1500))
       return client(config)
     }
+    // デモ入口のパスワードの期限切れ・停止。画面をゲートのページに切り替える
+    if (response?.status === 403 && response.data?.code === 'gate_required') {
+      window.dispatchEvent(new Event('demo-gate-required'))
+      throw error
+    }
     if (response?.status !== 401 || config._retry) {
       throw error
     }

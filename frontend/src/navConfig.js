@@ -86,6 +86,7 @@ export const MASTER_NAV_GROUP = {
   dividerAfter: true,
   items: [
     { to: '/master/sites', label: '所管一覧' },
+    { to: '/master/gate', label: '入口パスワード' },
   ],
 }
 

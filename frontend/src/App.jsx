@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
-import GatePage, { isGatePassed } from './pages/GatePage'
+import GatePage from './pages/GatePage'
 import LoginPage from './pages/LoginPage'
 import ScanPage from './pages/ScanPage'
 import MembersPage from './pages/MembersPage'
@@ -30,22 +30,31 @@ import MemberCreatePage from './pages/MemberCreatePage'
 import MemberInsightsPage from './pages/MemberInsightsPage'
 import RegisterPage from './pages/RegisterPage'
 import MasterSitesPage from './pages/MasterSitesPage'
+import MasterGatePage from './pages/MasterGatePage'
 import MyMembersPage from './pages/MyMembersPage'
 import { fetchGateStatus } from './api/auth'
 
 export default function App() {
-  const [gateState, setGateState] = useState(isGatePassed() ? 'passed' : 'checking')
+  const [gateState, setGateState] = useState('checking')
 
+  // ゲートを通ったかどうかはサーバーの Cookie で判定する（ブラウザ側には持たない）
   useEffect(() => {
     if (gateState !== 'checking') return
     fetchGateStatus()
-      .then(({ enabled }) => setGateState(enabled ? 'required' : 'passed'))
+      .then(({ enabled, passed }) => setGateState(enabled && !passed ? 'required' : 'passed'))
       .catch(() => setGateState('passed'))
   }, [gateState])
 
+  // 使っている途中でパスワードの期限が切れた・停止されたら、ゲートのページに戻す
+  useEffect(() => {
+    const onRequired = () => setGateState('required')
+    window.addEventListener('demo-gate-required', onRequired)
+    return () => window.removeEventListener('demo-gate-required', onRequired)
+  }, [])
+
   if (gateState === 'checking') return null
   if (gateState === 'required') {
-    return <GatePage onPassed={() => setGateState('passed')} />
+    return <GatePage onPassed={() => window.location.reload()} />
   }
 
   return (
@@ -210,6 +219,14 @@ export default function App() {
           element={
             <ProtectedRoute adminOnly>
               <MasterSitesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/master/gate"
+          element={
+            <ProtectedRoute adminOnly>
+              <MasterGatePage />
             </ProtectedRoute>
           }
         />

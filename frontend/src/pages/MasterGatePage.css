@@ -1,0 +1,228 @@
+.gate-admin {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 1100px;
+}
+
+.gate-admin__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.gate-admin__header h1 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.gate-admin__header p,
+.gate-admin__hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.gate-admin__header-actions,
+.gate-admin__actions,
+.gate-admin__keyword-cell,
+.gate-admin__keyword-row,
+.gate-admin__filters,
+.gate-admin__pager {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.gate-admin__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.gate-admin__section h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+/* 管理用パスワードの確認 */
+.gate-admin__unlock {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 360px;
+  margin-top: var(--space-6, 48px);
+  padding: var(--space-5, 32px) var(--space-4);
+  text-align: center;
+  background: var(--color-surface, #fff);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.gate-admin__unlock h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.gate-admin__unlock p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.gate-admin__unlock input {
+  width: 100%;
+  font-size: 20px;
+  letter-spacing: 0.3em;
+  text-align: center;
+}
+
+.gate-admin__unlock .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+/* 発行フォーム */
+.gate-admin__issue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-surface, #fff);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.gate-admin__issue .field {
+  margin: 0;
+}
+
+.gate-admin__keyword {
+  flex: 1 1 240px;
+}
+
+.gate-admin__keyword-row input {
+  flex: 1;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.gate-admin__note {
+  flex: 1 1 200px;
+}
+
+.gate-admin__label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.gate-admin__durations {
+  display: flex;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.gate-admin__duration {
+  padding: 8px 16px;
+  font-size: 14px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.gate-admin__duration input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gate-admin__duration + .gate-admin__duration {
+  border-left: 1px solid var(--color-border);
+}
+
+.gate-admin__duration.is-selected {
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 700;
+}
+
+.gate-admin__duration:focus-within {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.gate-admin__issue-error {
+  flex-basis: 100%;
+}
+
+.gate-admin__error {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-danger, #c62828);
+}
+
+/* 一覧 */
+.gate-admin__code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+}
+
+.gate-admin__muted {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.gate-admin__pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.gate-admin__pill--positive {
+  background: #e7f6ec;
+  color: #1b7a3d;
+}
+
+.gate-admin__pill--negative {
+  background: #fdecea;
+  color: #b3261e;
+}
+
+.gate-admin__pill--muted {
+  background: #eef0f3;
+  color: #5b6472;
+}
+
+.gate-admin__row--off td {
+  color: var(--color-text-muted);
+}
+
+.gate-admin__referer {
+  display: inline-block;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+.gate-admin__filters select {
+  max-width: 280px;
+}
+
+.gate-admin__pager {
+  justify-content: center;
+  font-size: 13px;
+}

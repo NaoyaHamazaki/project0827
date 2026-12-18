@@ -27,7 +27,10 @@ export function AuthProvider({ children }) {
     }
     fetchMe()
       .then(setStaff)
-      .catch(() => setTokens(null))
+      .catch((error) => {
+        // デモ入口のゲートで止められただけなら、ログイン情報は消さない（ゲート通過後に読み直す）
+        if (error.response?.data?.code !== 'gate_required') setTokens(null)
+      })
       .finally(() => setIsLoading(false))
   }, [])
 

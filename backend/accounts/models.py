@@ -69,3 +69,51 @@ class Account(AbstractUser):
     @property
     def is_master(self):
         return self.role == self.Role.MASTER
+
+
+class GatePassword(models.Model):
+    """デモ入口（ログイン画面より手前）のパスワード。マスターが発行し、相手ごとに渡す"""
+
+    class Duration(models.TextChoices):
+        ONE_DAY = 'day', '1日'
+        FOREVER = 'forever', '永続'
+
+    keyword = models.CharField('パスワード', max_length=64, unique=True)
+    duration = models.CharField('期間', max_length=10, choices=Duration.choices)
+    expires_at = models.DateTimeField('有効期限', null=True, blank=True)
+    is_active = models.BooleanField('有効', default=True)
+    note = models.CharField('メモ（渡した相手など）', max_length=200, blank=True)
+    created_by = models.ForeignKey(
+        'accounts.Account', on_delete=models.SET_NULL, null=True, blank=True, related_name='issued_gate_passwords',
+    )
+    created_at = models.DateTimeField('発行日時', auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return self.keyword
+
+    def is_usable(self, now):
+        return self.is_active and (self.expires_at is None or self.expires_at > now)
+
+
+class GateAccessLog(models.Model):
+    """デモ入口でのパスワード入力の記録（成功・失敗とも）"""
+
+    class Result(models.TextChoices):
+        SUCCESS = 'success', '成功'
+        INVALID = 'invalid', '誤り'
+        EXPIRED = 'expired', '期限切れ・停止'
+        LOCKED = 'locked', '試行回数超過'
+
+    created_at = models.DateTimeField('日時', auto_now_add=True, db_index=True)
+    password = models.ForeignKey(GatePassword, on_delete=models.SET_NULL, null=True, blank=True, related_name='logs')
+    entered = models.CharField('入力された文字列', max_length=64, blank=True)
+    result = models.CharField('結果', max_length=10, choices=Result.choices)
+    ip_address = models.GenericIPAddressField('IPアドレス', null=True, blank=True)
+    user_agent = models.CharField('ブラウザ情報', max_length=300, blank=True)
+    referer = models.CharField('参照元', max_length=300, blank=True)
+
+    class Meta:
+        ordering = ['-created_at']
