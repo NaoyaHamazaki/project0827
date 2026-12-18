@@ -160,6 +160,45 @@
   outline-offset: -2px;
 }
 
+.gate-admin__days-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.gate-admin__days-row input {
+  width: 80px;
+}
+
+.gate-admin__days-unit {
+  font-size: 14px;
+  margin-right: 4px;
+}
+
+.gate-admin__day-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.gate-admin__day-preset {
+  padding: 6px 10px;
+  font-size: 13px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface, #fff);
+  color: inherit;
+  cursor: pointer;
+}
+
+.gate-admin__day-preset.is-selected {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 700;
+}
+
 .gate-admin__issue-error {
   flex-basis: 100%;
 }

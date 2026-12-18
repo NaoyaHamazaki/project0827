@@ -3,6 +3,7 @@ from datetime import timedelta
 from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 from rest_framework.test import APITestCase
 
 from . import gate
@@ -46,7 +47,7 @@ class DemoGateTests(APITestCase):
         self.assertTrue(self.client.get(reverse('auth-gate-status')).data['passed'])
 
     def test_expired_or_stopped_password_is_rejected_and_revokes_pass(self):
-        password = GatePassword.objects.create(keyword='one-day', duration='day', expires_at=timezone.now() + timedelta(hours=1))
+        password = GatePassword.objects.create(keyword='one-day', duration='days', days=1, expires_at=timezone.now() + timedelta(hours=1))
         self._verify('one-day')
         self.client.force_authenticate(self.master)
         self.assertEqual(self.client.get(reverse('auth-me')).status_code, 200)
@@ -91,13 +92,19 @@ class DemoGateTests(APITestCase):
 
     def test_master_issues_lists_stops_passwords_and_reads_logs(self):
         headers = self._admin_headers()
-        response = self.client.post(reverse('gate-passwords'), {'keyword': 'for-client-a', 'duration': 'day', 'note': 'A社'}, **headers)
+        response = self.client.post(reverse('gate-passwords'), {'keyword': 'for-client-a', 'duration': 'days', 'days': 14, 'note': 'A社'}, **headers)
         self.assertEqual(response.status_code, 201)
-        self.assertIsNotNone(response.data['expires_at'])
+        expires_in = parse_datetime(response.data['expires_at']) - timezone.now()
+        self.assertTrue(timedelta(days=13, hours=23) < expires_in <= timedelta(days=14))
         self._verify('for-client-a')  # 発行した時点でゲートが有効になるので、マスターも入口を通る
         forever = self.client.post(reverse('gate-passwords'), {'keyword': 'forever-1', 'duration': 'forever'}, **headers).data
         self.assertIsNone(forever['expires_at'])
-        self.assertEqual(self.client.post(reverse('gate-passwords'), {'keyword': 'abc', 'duration': 'day'}, **headers).status_code, 400)
+        self.assertEqual(self.client.post(reverse('gate-passwords'), {'keyword': 'abc', 'duration': 'days', 'days': 1}, **headers).status_code, 400)
+        for bad_days in (None, 0, 366):
+            body = {'keyword': f'bad-days-{bad_days}', 'duration': 'days'}
+            if bad_days is not None:
+                body['days'] = bad_days
+            self.assertEqual(self.client.post(reverse('gate-passwords'), body, **headers).status_code, 400)
 
         listed = {row['keyword']: row for row in self.client.get(reverse('gate-passwords'), **headers).data}
         self.assertEqual(listed['for-client-a']['use_count'], 1)

@@ -140,7 +140,7 @@ class GatePasswordSerializer(serializers.ModelSerializer):
     class Meta:
         model = GatePassword
         fields = (
-            'id', 'keyword', 'duration', 'expires_at', 'is_active', 'is_usable', 'note',
+            'id', 'keyword', 'duration', 'days', 'expires_at', 'is_active', 'is_usable', 'note',
             'created_by_name', 'created_at', 'use_count', 'last_used_at',
         )
         read_only_fields = ('id', 'expires_at', 'created_at')
@@ -159,6 +159,17 @@ class GatePasswordSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError('4文字以上にしてください')
         return value
 
+    def validate(self, attrs):
+        if self.instance is not None:  # 更新では期間を変えない
+            return attrs
+        if attrs.get('duration') == GatePassword.Duration.DAYS:
+            days = attrs.get('days')
+            if not days or not 1 <= days <= GatePassword.MAX_DAYS:
+                raise serializers.ValidationError({'days': [f'日数は1〜{GatePassword.MAX_DAYS}日で指定してください']})
+        else:
+            attrs['days'] = None
+        return attrs
+
 
 class GatePasswordListCreateView(generics.ListCreateAPIView):
     permission_classes = (IsGateAdmin,)
@@ -172,8 +183,8 @@ class GatePasswordListCreateView(generics.ListCreateAPIView):
         )
 
     def perform_create(self, serializer):
-        duration = serializer.validated_data['duration']
-        expires_at = timezone.now() + timedelta(days=1) if duration == GatePassword.Duration.ONE_DAY else None
+        days = serializer.validated_data.get('days')
+        expires_at = timezone.now() + timedelta(days=days) if days else None
         serializer.save(created_by=self.request.user, expires_at=expires_at)
 
 
@@ -186,7 +197,8 @@ class GatePasswordDetailView(generics.UpdateAPIView, generics.DestroyAPIView):
     http_method_names = ('patch', 'delete')
 
     def perform_update(self, serializer):
-        serializer.save(keyword=serializer.instance.keyword, duration=serializer.instance.duration)
+        instance = serializer.instance
+        serializer.save(keyword=instance.keyword, duration=instance.duration, days=instance.days)
 
 
 class GateAccessLogSerializer(serializers.ModelSerializer):

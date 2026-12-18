@@ -75,11 +75,14 @@ class GatePassword(models.Model):
     """デモ入口（ログイン画面より手前）のパスワード。マスターが発行し、相手ごとに渡す"""
 
     class Duration(models.TextChoices):
-        ONE_DAY = 'day', '1日'
+        DAYS = 'days', '日数指定'
         FOREVER = 'forever', '永続'
+
+    MAX_DAYS = 365
 
     keyword = models.CharField('パスワード', max_length=64, unique=True)
     duration = models.CharField('期間', max_length=10, choices=Duration.choices)
+    days = models.PositiveSmallIntegerField('日数', null=True, blank=True)
     expires_at = models.DateTimeField('有効期限', null=True, blank=True)
     is_active = models.BooleanField('有効', default=True)
     note = models.CharField('メモ（渡した相手など）', max_length=200, blank=True)

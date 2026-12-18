@@ -9,7 +9,13 @@ import { useToast } from '../context/ToastContext'
 import './MasterGatePage.css'
 
 const RESULT_LABELS = { success: '成功', invalid: '誤り', expired: '期限切れ・停止', locked: '試行回数超過' }
-const DURATION_LABELS = { day: '1日', forever: '永続' }
+const DURATION_LABELS = { days: '日数指定', forever: '永続' }
+const DAY_PRESETS = [1, 3, 7, 14, 30]
+const MAX_DAYS = 365
+
+function durationLabel(row) {
+  return row.duration === 'days' ? `${row.days}日` : DURATION_LABELS[row.duration] || row.duration
+}
 
 function formatDateTime(value) {
   if (!value) return '―'
@@ -80,7 +86,8 @@ function UnlockForm({ onUnlocked }) {
 function IssueForm({ onIssued, onAuthError }) {
   const { showToast } = useToast()
   const [keyword, setKeyword] = useState(randomKeyword)
-  const [duration, setDuration] = useState('day')
+  const [duration, setDuration] = useState('days')
+  const [days, setDays] = useState('14')
   const [note, setNote] = useState('')
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -88,9 +95,16 @@ function IssueForm({ onIssued, onAuthError }) {
   const handleSubmit = async (event) => {
     event.preventDefault()
     setError('')
+    const dayCount = Number(days)
+    if (duration === 'days' && !(Number.isInteger(dayCount) && dayCount >= 1 && dayCount <= MAX_DAYS)) {
+      setError(`日数は1〜${MAX_DAYS}日で指定してください`)
+      return
+    }
     setIsSubmitting(true)
     try {
-      const created = await createGatePassword({ keyword: keyword.trim(), duration, note: note.trim() })
+      const payload = { keyword: keyword.trim(), duration, note: note.trim() }
+      if (duration === 'days') payload.days = dayCount
+      const created = await createGatePassword(payload)
       showToast(`入口パスワードを発行しました: ${created.keyword}`)
       setKeyword(randomKeyword())
       setNote('')
@@ -98,7 +112,8 @@ function IssueForm({ onIssued, onAuthError }) {
     } catch (err) {
       if (isAdminTokenError(err)) return onAuthError()
       const data = err.response?.data
-      setError(data?.keyword?.[0]?.includes('already exists') ? 'このパスワードはすでに発行されています' : (data?.keyword?.[0] || '発行に失敗しました'))
+      if (data?.keyword?.[0]?.includes('already exists')) setError('このパスワードはすでに発行されています')
+      else setError(data?.keyword?.[0] || data?.days?.[0] || '発行に失敗しました')
     } finally {
       setIsSubmitting(false)
     }
@@ -133,6 +148,37 @@ function IssueForm({ onIssued, onAuthError }) {
           ))}
         </div>
       </div>
+      {duration === 'days' && (
+        <div className="field gate-admin__days">
+          <label htmlFor="gate-days">日数</label>
+          <div className="gate-admin__days-row">
+            <input
+              id="gate-days"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={MAX_DAYS}
+              step={1}
+              value={days}
+              onChange={(event) => setDays(event.target.value)}
+              required
+            />
+            <span className="gate-admin__days-unit">日間</span>
+            <div className="gate-admin__day-presets">
+              {DAY_PRESETS.map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  className={`gate-admin__day-preset ${Number(days) === value ? 'is-selected' : ''}`}
+                  onClick={() => setDays(String(value))}
+                >
+                  {value}日
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
       <div className="field gate-admin__note">
         <label htmlFor="gate-note">メモ（渡す相手など）</label>
         <input id="gate-note" value={note} onChange={(event) => setNote(event.target.value)} maxLength={200} placeholder="例: ○○社 デモ用" />
@@ -305,7 +351,7 @@ export default function MasterGatePage() {
         </span>
       ),
     },
-    { key: 'duration', header: '期間', render: (row) => DURATION_LABELS[row.duration] },
+    { key: 'duration', header: '期間', render: durationLabel },
     { key: 'expires_at', header: '有効期限', render: (row) => (row.expires_at ? formatDateTime(row.expires_at) : 'なし') },
     {
       key: 'status',
@@ -359,7 +405,7 @@ export default function MasterGatePage() {
         <h2>パスワード発行</h2>
         <IssueForm onIssued={refresh} onAuthError={handleAuthError} />
         <p className="gate-admin__hint">
-          1日：発行から24時間使えます。永続：停止するまで使えます（入った人も30日ごとに入力し直し）。
+          日数指定：発行から指定した日数（1〜365日）のあいだ使えます。永続：停止するまで使えます（入った人も30日ごとに入力し直し）。
           停止すると、そのパスワードで入っている人もすぐに使えなくなります。
         </p>
       </section>
