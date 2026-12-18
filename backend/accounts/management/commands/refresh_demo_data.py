@@ -105,8 +105,9 @@ class Command(BaseCommand):
                 self.stdout.write(f'入室したままの来館 {closed} 件を削除しました（在室者は作り直します）')
                 self.stdout.write(f'日付を {days} 日ずらしました' if days else '日付はずらしませんでした')
 
-        call_command('seed_access_logs', stdout=self.stdout)
+        # 追加した会員の履歴を先に入れる（後の空き日埋めで今日の分だけが入ると、履歴なしとみなされなくなるため）
         call_command('seed_access_logs', new_members=True, stdout=self.stdout)
+        call_command('seed_access_logs', stdout=self.stdout)
         call_command('seed_security_cards', stdout=self.stdout)
         if self._today_visits():
             call_command('seed_security_cards', stdout=self.stdout)  # 足した来館にもカード貸出を付ける
