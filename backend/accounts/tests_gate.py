@@ -46,6 +46,11 @@ class DemoGateTests(APITestCase):
         self.assertEqual(self.client.get(reverse('auth-me')).status_code, 200)
         self.assertTrue(self.client.get(reverse('auth-gate-status')).data['passed'])
 
+        # 「入口に戻る」で通過の記録が消え、もう一度パスワードの入力が要る
+        self.assertEqual(self.client.post(reverse('auth-gate-leave')).status_code, 200)
+        self.assertFalse(self.client.get(reverse('auth-gate-status')).data['passed'])
+        self.assertEqual(self.client.get(reverse('auth-me')).status_code, 403)
+
     def test_expired_or_stopped_password_is_rejected_and_revokes_pass(self):
         password = GatePassword.objects.create(keyword='one-day', duration='days', days=1, expires_at=timezone.now() + timedelta(hours=1))
         self._verify('one-day')

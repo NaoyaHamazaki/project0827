@@ -25,7 +25,7 @@ ADMIN_TOKEN_MAX_AGE = timedelta(hours=2)
 ENV_PASSWORD_ID = 0  # 環境変数のパスワードで入った場合の印
 
 # ゲートを通っていなくても使える API（ゲートの判定そのもの）
-EXEMPT_API_PREFIXES = ('/api/auth/gate/status/', '/api/auth/gate/verify/')
+EXEMPT_API_PREFIXES = ('/api/auth/gate/status/', '/api/auth/gate/verify/', '/api/auth/gate/leave/')
 
 
 def env_password_fingerprint():

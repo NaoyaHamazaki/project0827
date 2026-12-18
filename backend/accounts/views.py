@@ -108,6 +108,18 @@ class DemoGateVerifyView(APIView):
         return response
 
 
+class DemoGateLeaveView(APIView):
+    """ゲート通過の Cookie を消す（ログイン画面の「入口に戻る」）。次に入るには入口パスワードの入力が要る"""
+
+    permission_classes = (AllowAny,)
+    authentication_classes = ()
+
+    def post(self, request):
+        response = Response({'success': True})
+        response.delete_cookie(gate.COOKIE_NAME, samesite='Lax')
+        return response
+
+
 class IsGateAdmin(BasePermission):
     """マスターで、かつ管理用パスワード（GATE_ADMIN_PASSWORD）を確認済みの人だけ"""
 

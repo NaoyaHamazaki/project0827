@@ -25,6 +25,10 @@ export async function fetchGateStatus() {
   return data
 }
 
+export async function leaveGate() {
+  await client.post('/auth/gate/leave/')
+}
+
 export async function verifyGatePassword(password) {
   const { data } = await client.post('/auth/gate/verify/', { password })
   return data

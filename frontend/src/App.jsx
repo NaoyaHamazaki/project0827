@@ -32,7 +32,7 @@ import RegisterPage from './pages/RegisterPage'
 import MasterSitesPage from './pages/MasterSitesPage'
 import MasterGatePage from './pages/MasterGatePage'
 import MyMembersPage from './pages/MyMembersPage'
-import { fetchGateStatus } from './api/auth'
+import { fetchGateStatus, leaveGate } from './api/auth'
 import { setTokens } from './api/client'
 import { loginPathForLastPortal } from './context/AuthContext'
 
@@ -64,6 +64,15 @@ export default function App() {
     return () => window.removeEventListener('demo-gate-required', onRequired)
   }, [])
 
+  // ログイン画面の「入口に戻る」。通過の記録（Cookie）を消して入口のページへ移す
+  const handleLeaveGate = async () => {
+    try {
+      await leaveGate()
+    } finally {
+      setGateState('required')
+    }
+  }
+
   if (gateState === 'checking') return null
 
   if (location.pathname === '/gate') {
@@ -86,7 +95,10 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage portal="member" />} />
-      <Route path="/staff/login" element={<LoginPage portal="staff" />} />
+      <Route
+        path="/staff/login"
+        element={<LoginPage portal="staff" onLeaveGate={gateState === 'passed' ? handleLeaveGate : undefined} />}
+      />
       <Route path="/register/:token" element={<RegisterPage />} />
       <Route
         element={

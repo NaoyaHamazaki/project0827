@@ -26,7 +26,8 @@ const PORTALS = {
   member: { title: '受付・入退室管理システム', badge: '会員用ログイン', switchTo: '/staff/login', switchLabel: '管理者の方はこちら' },
 }
 
-export default function LoginPage({ portal = 'member' }) {
+// onLeaveGate: デモ公開中（入口パスワードが有効なとき）だけ渡され、最下行に「入口に戻る」を出す
+export default function LoginPage({ portal = 'member', onLeaveGate }) {
   const portalInfo = PORTALS[portal]
   const { login, isAuthenticated } = useAuth()
   const { language, setLanguage, t } = useLanguage()
@@ -134,6 +135,11 @@ export default function LoginPage({ portal = 'member' }) {
         </div>
 
         <Link to={portalInfo.switchTo} className="login__switch">{t(portalInfo.switchLabel)}</Link>
+        {onLeaveGate && (
+          <button type="button" className="login__switch login__back" onClick={onLeaveGate}>
+            {t('← 入口に戻る')}
+          </button>
+        )}
       </form>
     </div>
   )

@@ -2,7 +2,7 @@ from django.urls import path
 from rest_framework_simplejwt.views import TokenRefreshView
 
 from .views import (
-    AccountTokenObtainPairView, DemoGateStatusView, DemoGateVerifyView, GateAccessLogListView,
+    AccountTokenObtainPairView, DemoGateLeaveView, DemoGateStatusView, DemoGateVerifyView, GateAccessLogListView,
     GateAdminUnlockView, GatePasswordDetailView, GatePasswordListCreateView, MeView, UpdateSelfAccountView,
 )
 
@@ -13,6 +13,7 @@ urlpatterns = [
     path('me/account/', UpdateSelfAccountView.as_view(), name='auth-me-account'),
     path('gate/status/', DemoGateStatusView.as_view(), name='auth-gate-status'),
     path('gate/verify/', DemoGateVerifyView.as_view(), name='auth-gate-verify'),
+    path('gate/leave/', DemoGateLeaveView.as_view(), name='auth-gate-leave'),
     path('gate/admin/unlock/', GateAdminUnlockView.as_view(), name='gate-admin-unlock'),
     path('gate/admin/passwords/', GatePasswordListCreateView.as_view(), name='gate-passwords'),
     path('gate/admin/passwords/<int:pk>/', GatePasswordDetailView.as_view(), name='gate-password-detail'),
