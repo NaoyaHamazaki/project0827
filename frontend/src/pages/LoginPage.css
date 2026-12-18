@@ -92,14 +92,16 @@
 }
 
 .login__quick-buttons {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
   gap: var(--space-2);
 }
 
 .login__quick-btn {
-  flex: 1;
-  padding: 9px;
+  min-width: 0;
+  padding: 9px 6px;
   font-size: 13px;
+  white-space: nowrap;
 }
 
 .login__portal {

@@ -65,7 +65,7 @@ WEBHOOKS = [
     ('入退室通知（Slack連携・テスト）', 'https://example.com/hooks/slack-checkin', ['checkin', 'checkout']),
     ('退室時の利用記録連携（テスト）', 'https://example.com/hooks/usage', ['checkout']),
 ]
-# (管理者のメール, 相手のメール, [(何分前, 送信者が管理者か, 本文)], 管理者が最後のメッセージに👍するか)
+# (Aのメール, Bのメール, [(何分前, 送信者がAか, 本文)], Aが最後のメッセージに👍するか[, Aの未読件数（末尾のBのメッセージ）])
 CHATS = [
     ('admin@example.com', 'operator@example.com', [
         (60 * 26, False, '来週の火曜日に来客が3名あります。受付で入館の手続きをお願いできますか？'),
@@ -78,6 +78,35 @@ CHATS = [
         (60 * 49, True, '招待リンクを発行しますので、本人に登録してもらってください。'),
         (60 * 5, False, '登録できました。ありがとうございます！'),
     ], True),
+    ('master@example.com', 'admin@example.com', [
+        (60 * 24 * 3, True, '中野の11月の利用状況レポート、確認しました。平日午前の利用が増えていますね。'),
+        (60 * 24 * 3 - 20, False, 'はい、9〜10時台の入室が特に多いです。受付の配置を少し厚くしています。'),
+        (60 * 24 * 3 - 25, True, 'ありがとうございます。セキュリティカードの在庫は足りていますか？'),
+        (60 * 24 * 3 - 35, False, '現在20枚中14枚が在庫です。紛失が1枚あるので、追加発注を検討中です。'),
+        (60 * 24 * 2, True, '追加発注はOKです。**5枚**でお願いします。'),
+        (60 * 24 * 2 - 30, False, '承知しました。今週中に手配します。'),
+    ], True),
+    ('master@example.com', 'admin2@example.com', [
+        (60 * 30, True, '新宿の会議室の稼働状況はいかがですか？'),
+        (60 * 29, False, '午後はほぼ埋まっています。応接室をもう1室、予約できるようにしたいです。'),
+        (40, False, '設定画面から追加しておいてもよろしいでしょうか？'),
+    ], False, 1),
+    ('admin2@example.com', 'user2@example.com', [
+        (60 * 6, False, 'お疲れさまです。明日、取引先の方が2名来館予定です。'),
+        (60 * 6 - 10, True, '承知しました。到着時に受付でお声がけください。'),
+        (35, False, 'ありがとうございます。あと、ドリンクを2つ事前に注文しておくことはできますか？'),
+        (30, False, '大会議室を10時から押さえています。'),
+    ], False, 2),
+    ('admin@example.com', 'admin2@example.com', [
+        (60 * 24 * 4, True, '年末年始の無人対応の運用、新宿ではどうしていますか？'),
+        (60 * 24 * 4 - 60, False, 'カードとQRの入退室だけ開けて、会議室予約は止めています。'),
+        (60 * 24 * 4 - 70, True, 'なるほど、中野も同じ運用にします。ありがとうございます！'),
+    ], True),
+    ('operator@example.com', 'user@example.com', [
+        (60 * 20, True, '田中さん、来月から利用プランをスタンダードに変更しておきました。'),
+        (60 * 19, False, 'ありがとうございます！月80時間まで使えるんですね。'),
+        (60 * 19 - 5, True, 'はい。上限に近づいたら画面に表示されるので確認してください。'),
+    ], False, 1),
 ]
 
 
@@ -255,7 +284,9 @@ class Command(BaseCommand):
     def _chats(self):
         now = timezone.now()
         added = 0
-        for admin_email, other_email, messages, react in CHATS:
+        for admin_email, other_email, messages, react, *rest in CHATS:
+            unread = rest[0] if rest else 0
+            assert all(x[0] > y[0] for x, y in zip(messages, messages[1:])), f'{admin_email}↔{other_email}: 古い順に並べてください'
             admin = Account.objects.filter(email=admin_email).first()
             other = Account.objects.filter(email=other_email).first()
             if not admin or not other:
@@ -277,6 +308,9 @@ class Command(BaseCommand):
             Conversation.objects.filter(pk=conv.pk).update(
                 created_at=now - timedelta(minutes=messages[0][0] + 1), updated_at=at)
             Participant.objects.filter(conversation=conv).update(last_read_at=at)
+            if unread:  # A側は、末尾の unread 件を読んでいない状態にする
+                read_until = now - timedelta(minutes=messages[-unread - 1][0])
+                Participant.objects.filter(conversation=conv, staff=admin).update(last_read_at=read_until)
             if react and last:
                 Reaction.objects.get_or_create(message=last, staff=admin)
         # 👍 が少なければ、直近のメッセージに相手から付ける

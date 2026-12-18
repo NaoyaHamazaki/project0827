@@ -14,7 +14,8 @@ const QUICK_LOGIN_ACCOUNTS = {
   member: [
     { label: '代表（中野）', email: 'operator@example.com', password: 'operatorpass123' },
     { label: '代表（新宿）', email: 'rep2@example.com', password: 'reppass123' },
-    { label: 'ユーザー', email: 'user@example.com', password: 'userpass123' },
+    { label: 'ユーザー（中野）', email: 'user@example.com', password: 'userpass123' },
+    { label: 'ユーザー（新宿）', email: 'user2@example.com', password: 'userpass123' },
   ],
 }
 
