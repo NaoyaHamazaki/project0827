@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
 import GatePage from './pages/GatePage'
@@ -33,15 +33,27 @@ import MasterSitesPage from './pages/MasterSitesPage'
 import MasterGatePage from './pages/MasterGatePage'
 import MyMembersPage from './pages/MyMembersPage'
 import { fetchGateStatus } from './api/auth'
+import { setTokens } from './api/client'
+import { loginPathForLastPortal } from './context/AuthContext'
+
+// 入口パスワードを通ったあとに開くページ。招待からの登録はそのページへ戻し、
+// それ以外は（直前に使っていた）ログイン画面へ進める
+function destinationAfterGate(from) {
+  if (from?.startsWith('/register/')) return from
+  if (from === '/staff/login' || from === '/login') return from
+  return loginPathForLastPortal()
+}
 
 export default function App() {
+  const location = useLocation()
+  // checking: 確認中 / disabled: ゲート無効（パスワード未発行） / required: 未通過 / passed: 通過済み
   const [gateState, setGateState] = useState('checking')
 
   // ゲートを通ったかどうかはサーバーの Cookie で判定する（ブラウザ側には持たない）
   useEffect(() => {
     if (gateState !== 'checking') return
     fetchGateStatus()
-      .then(({ enabled, passed }) => setGateState(enabled && !passed ? 'required' : 'passed'))
+      .then(({ enabled, passed }) => setGateState(!enabled ? 'disabled' : passed ? 'passed' : 'required'))
       .catch(() => setGateState('passed'))
   }, [gateState])
 
@@ -53,8 +65,22 @@ export default function App() {
   }, [])
 
   if (gateState === 'checking') return null
+
+  if (location.pathname === '/gate') {
+    if (gateState === 'disabled') return <Navigate to={loginPathForLastPortal()} replace />
+    const from = location.state?.from
+    // 通過したら、前に使っていた人のログイン状態は消して必ずログイン画面から入ってもらう。
+    // 画面ごと読み直してログイン情報の読み込みもやり直す
+    const handlePassed = () => {
+      setTokens(null)
+      window.location.replace(destinationAfterGate(from))
+    }
+    return <GatePage onPassed={handlePassed} />
+  }
+
+  // 入口パスワードを通っていなければ、どのページを開いても入口のページへ移す
   if (gateState === 'required') {
-    return <GatePage onPassed={() => window.location.reload()} />
+    return <Navigate to="/gate" replace state={{ from: location.pathname }} />
   }
 
   return (
